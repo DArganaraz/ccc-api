@@ -38,7 +38,7 @@ export class RegistrationHelper {
     const eventTime = event.allDay ? "All Day" : event.start ? new Date(event.start).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit", timeZone: tz, timeZoneName: "short" }) : "";
     const siteUrl = this.memberSiteUrl(subDomain);
     const calendarUrl = registration?.status === "waitlisted" ? "" : this.calendarUrl(siteUrl, event);
-    const calendarLine = calendarUrl ? `<p><a href="${this.escapeHtml(calendarUrl)}" style="display: inline-block; padding: 10px 18px; border-radius: 6px; background: #1976d2; color: #ffffff; text-decoration: none; font-weight: 600;">&#128197; Add to calendar</a></p>` : "";
+    const calendarLine = calendarUrl ? `<p><a href="${this.escapeHtml(calendarUrl)}" style="display: inline-block; padding: 10px 18px; border-radius: 6px; background: #1976d2; color: #ffffff; text-decoration: none; font-weight: 600;">&#128197; Add to my calendar</a></p>` : "";
     const siteLine = siteUrl ? `<p>Thanks for registering! See what else is coming up at <a href="${this.escapeHtml(siteUrl)}">${this.escapeHtml(siteUrl.replace(/^https?:\/\//, ""))}</a>.</p>` : "";
 
     let memberList = "";

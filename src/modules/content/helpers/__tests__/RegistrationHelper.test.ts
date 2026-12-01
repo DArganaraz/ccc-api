@@ -69,12 +69,13 @@ describe("RegistrationHelper member site link", () => {
     expect(contents).toContain("Sunday 13 December 2026");
   });
 
-  it("adds an Add to calendar link to the event's .ics file, but not for the waitlist", async () => {
+  it("adds an Add to my calendar link to the event's .ics file, but not for the waitlist", async () => {
     const withIds = { ...event, id: "ev1", churchId: "ch1" };
     await RegistrationHelper.sendConfirmationEmail("a@test", "Church", withIds, { status: "confirmed" }, [], "Australia/Melbourne", "north");
     expect(sendTransactional.mock.calls[0][5]).toContain('href="https://north.site.test/api/content/events/public/ch1/ev1/ical"');
+    expect(sendTransactional.mock.calls[0][5]).toContain("&#128197; Add to my calendar</a>");
     await RegistrationHelper.sendConfirmationEmail("a@test", "Church", withIds, { status: "waitlisted" }, [], "Australia/Melbourne", "north");
-    expect(sendTransactional.mock.calls[1][5]).not.toContain("Add to calendar");
+    expect(sendTransactional.mock.calls[1][5]).not.toContain("Add to my calendar");
   });
 
   it("works with a fixed address and falls back to the admin site without a subdomain", async () => {
