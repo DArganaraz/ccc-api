@@ -24,6 +24,12 @@ export class RegistrationHelper {
     return subDomain && Environment.b1AppRoot ? AppUrlHelper.b1AppUrl(subDomain) : "";
   }
 
+  // The event's .ics file. Our self-hosted sites serve the API under /api on each church's own address.
+  static calendarUrl(siteUrl: string, event: Event): string {
+    if (!siteUrl || !event?.id || !event?.churchId) return "";
+    return `${siteUrl}/api/content/events/public/${encodeURIComponent(event.churchId)}/${encodeURIComponent(event.id)}/ical`;
+  }
+
   static async sendConfirmationEmail(email: string, churchName: string, event: Event, registration: Registration, members: RegistrationMember[], timeZone?: string, subDomain?: string) {
     if (!email) return;
 
@@ -31,6 +37,8 @@ export class RegistrationHelper {
     const eventDate = event.start ? new Date(event.start).toLocaleDateString("en-AU", { weekday: "long", year: "numeric", month: "long", day: "numeric", timeZone: tz }) : "";
     const eventTime = event.allDay ? "All Day" : event.start ? new Date(event.start).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit", timeZone: tz, timeZoneName: "short" }) : "";
     const siteUrl = this.memberSiteUrl(subDomain);
+    const calendarUrl = registration?.status === "waitlisted" ? "" : this.calendarUrl(siteUrl, event);
+    const calendarLine = calendarUrl ? `<p><a href="${this.escapeHtml(calendarUrl)}" style="display: inline-block; padding: 10px 18px; border-radius: 6px; background: #1976d2; color: #ffffff; text-decoration: none; font-weight: 600;">&#128197; Add to calendar</a></p>` : "";
     const siteLine = siteUrl ? `<p>Thanks for registering! See what else is coming up at <a href="${this.escapeHtml(siteUrl)}">${this.escapeHtml(siteUrl.replace(/^https?:\/\//, ""))}</a>.</p>` : "";
 
     let memberList = "";
@@ -50,6 +58,7 @@ export class RegistrationHelper {
         <tr><td><strong>Time:</strong></td><td>${eventTime}</td></tr>
         <tr><td><strong>Status:</strong></td><td>${registration.status}</td></tr>
       </table>
+      ${calendarLine}
       ${memberList}
       ${this.confirmationMessageHtml(event, registration)}
       ${siteLine}
